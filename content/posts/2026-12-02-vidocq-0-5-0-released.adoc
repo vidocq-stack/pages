@@ -1,0 +1,234 @@
+---
+title: "Vidocq 0.5.0 Is Out: HTTPS, Reverse Proxies and MicroProfile 7.2 Final"
+description: "Vidocq 0.5.0 is on Maven Central: HTTPS in the runtime with the JDK alone, client certificates and HSTS, the client's request seen through a trusted reverse proxy, static files, REST and servlets on one prefix, OTLP over gRPC without a gRPC library, and the MicroProfile 7.2 finals of OpenAPI, Telemetry and JWT."
+date: 2026-12-02
+layout: post
+authors: [yannblazart]
+tags: [release, https, tls, microprofile, telemetry, cli]
+---
+
+Vidocq 0.5.0 is on Maven Central, and on the Maven registry of https://codefloe.com/Vidocq[Codefloe]. It comes a week
+after 0.4.0, with 148 commits since `v0.4.0`. 0.4.0 was about speed and the development loop; 0.5.0 is about
+what happens when the application leaves your laptop: it speaks HTTPS on its own, it knows when it sits behind a
+proxy, and its telemetry reaches a gRPC collector.
+
+The full list is in the https://doc.vidocq.dev/vidocq/0.5.0/whats-new[What's new of the runtime] and in the
+https://doc.vidocq.dev/home/whats-new[What's new of the ecosystem], which links each brick's own page.
+
+[#https]
+== HTTPS with the JDK alone
+
+Until now, a Vidocq application served plain HTTP and expected something in front of it to do TLS. From 0.5.0, give
+the runtime key material and it starts a second listener, `https`, on `vidocq.https.port` (8443 by default), next
+to the plain one. It serves the same mounts, the web application, the REST resources, the static files and the
+WebSocket routes, with HTTP/2 negotiated by ALPN. The JDK does the TLS: no dependency is added.
+
+A PEM certificate chain and its PKCS#8 key:
+
+[source,properties]
+----
+vidocq.tls.cert=/etc/myapp/tls/server.crt
+vidocq.tls.key=/etc/myapp/tls/server.key
+----
+
+Or a key store:
+
+[source,properties]
+----
+vidocq.tls.key-store=/etc/myapp/tls/server.p12
+vidocq.tls.key-store-password=${TLS_STORE_PASSWORD}
+----
+
+A wrong password, an unreadable file or a TLS key set without key material fails the start, naming the key. Around
+that listener (https://codefloe.com/Vidocq/vidocq/issues/872[#872], https://codefloe.com/Vidocq/vidocq/issues/877[#877],
+https://codefloe.com/Vidocq/vidocq/issues/880[#880]):
+
+* *Client certificates.* `vidocq.tls.client-auth=request|required` asks the client for a certificate, checked against
+  your own trust material, never the JDK's public CAs. The Servlet extension authenticates it with `CLIENT-CERT`, and
+  `vidocq.servlet.users.<name>.subject-dn` maps a subject to a user and its roles.
+* *Protocols and cipher suites.* `vidocq.tls.protocols` and `vidocq.tls.cipher-suites` narrow what the listener
+  speaks, and `vidocq.tls.key-alias` picks the key entry of a store that holds several. A name the JDK does not know
+  or disables fails the start.
+* *TLS on a named listener*, with its own key material: an admin port with its own certificate and client
+  certificates, for instance.
+* *Plain HTTP redirected or off.* `vidocq.http.insecure-requests=redirect` answers every plain request with a `308`
+  to the same URL over HTTPS; `disabled` starts no plain listener at all.
+* *HSTS.* `vidocq.https.hsts.max-age=P365D` sends `Strict-Transport-Security` on every HTTPS response, never over
+  plain HTTP. It is off by default; start with a short max-age.
+
+And for development, one flag:
+
+[source,bash]
+----
+vidocq dev --https-self-signed
+----
+
+It generates a certificate for `localhost` into `target/vidocq-dev/tls/` and serves the application over HTTPS with
+it, still with the JDK alone.
+
+[#proxy]
+== Behind a reverse proxy
+
+Most applications in production do not see the client: they see a load balancer or an ingress that ended TLS. A
+servlet then believed the request was plain HTTP from `10.0.0.3`, built redirects to the wrong host, and sent the
+session cookie without `Secure`.
+
+`vidocq.http.proxy.trusted` names the proxies, by address or CIDR range, whose forwarding headers the runtime reads
+(https://codefloe.com/Vidocq/vidocq/issues/884[#884]):
+
+[source,properties]
+----
+vidocq.http.proxy.trusted=10.0.0.0/8, 192.168.1.10, ::1
+# The Forwarded header of RFC 7239 by default; for X-Forwarded-For, -Proto, -Host and -Port:
+#vidocq.http.proxy.headers=x-forwarded
+----
+
+From a trusted proxy, `isSecure()`, `getScheme()`, `getRemoteAddr()`, `getRequestURL()`, the REST `UriInfo`, the
+redirects, the `CONFIDENTIAL` constraints, the `Secure` flag of the session cookie and an open WebSocket session all
+see the request the client sent. Nobody is trusted by default, and a peer that is not a listed proxy is served as if
+the headers were not there: a client cannot claim to be someone else by writing a header.
+
+[#one-prefix]
+== Static files, REST and servlets on one prefix
+
+A single-page application with its API under the same root used to need two prefixes, because two mounts on one
+prefix failed the start. They now share it (https://codefloe.com/Vidocq/vidocq/issues/802[#802]):
+
+[source,properties]
+----
+vidocq.http.mount.ui.path=/
+vidocq.http.mount.ui.type=static
+vidocq.http.mount.ui.classpath=static
+# The REST resources and the servlets stay on / too.
+----
+
+Each request goes to the first mount that has something for it: static files first, then the REST resources, then
+the servlets, and the last one answers what none before it served. The `order` keys change that order, and the
+startup report lists each shared prefix with its mounts. A related fix: a mount without its `.path` key used to be
+ignored silently; the start now fails, naming the key.
+
+[#telemetry]
+== OTLP over gRPC, without a gRPC library
+
+Humboldt, the Telemetry brick, now exports traces, metrics and logs over OTLP/gRPC with
+`otel.exporter.otlp.protocol=grpc`, to port 4317 by default, in cleartext HTTP/2 or over TLS
+(https://codefloe.com/Vidocq/vidocq/issues/837[#837]). It does so through a new module, `chappe-grpc-client`: a unary
+gRPC client written on Chappe's own HTTP/2 framing and HPACK codec. It reads `grpc-status` from the trailers, which
+the JDK `HttpClient` cannot, and it brings no gRPC library, no Netty and no protobuf runtime.
+
+OTLP over HTTP changes too (https://codefloe.com/Vidocq/vidocq/issues/830[#830]): with no protocol set, the exporters
+now post protobuf, the OpenTelemetry default, instead of JSON. That is the one breaking change of this release; see
+<<upgrade>>.
+
+[#microprofile]
+== MicroProfile 7.2, final
+
+The MicroProfile 7.2 artifacts were published on Maven Central on 2026-11-30, and 0.5.0 builds on them instead of
+the release candidates 0.4.0 used. The TCKs pass on the assembled runtime with the same counts as before:
+
+[cols="2,1,1",options="header"]
+|===
+| Specification | Brick | TCK
+
+| OpenAPI 4.2 (was 4.2-RC5) | Grimm | 364 / 364
+| Telemetry 2.2 (was 2.2-RC3) | Humboldt | 85 / 85
+| JWT 2.2.1 (was 2.2) | Cervantes | 208 / 208
+|===
+
+[#cli]
+== In the CLI and dev mode
+
+* *`vidocq run`* replaces `vidocq start`, and has the name of the goal it runs, `vidocq:run`
+  (https://codefloe.com/Vidocq/vidocq/issues/779[#779]). `vidocq start` still works, with a one-line notice.
+* *Extension ids name the function first*: `rest-cassini`, `health-knock`, `data-mansart`
+  (https://codefloe.com/Vidocq/vidocq/issues/809[#809]). `vidocq extension add health` is enough when only one id
+  starts with it. The former ids still work, and the Maven artifactIds do not change.
+* *`vidocq dev` restarts on new dependencies* when you edit `pom.xml`
+  (https://codefloe.com/Vidocq/vidocq/issues/799[#799]).
+* *Continuous testing starts paused* (https://codefloe.com/Vidocq/vidocq/issues/798[#798]): no test runs and no test
+  dev service starts until you press `r` or click _Run all tests_ in the dev console.
+* *`vidocq.properties` wins over `application.properties` everywhere*, with or without the Config extension, and
+  every MicroProfile extension now brings Ravel, so their keys are never ignored without a word
+  (https://codefloe.com/Vidocq/vidocq/issues/829[#829]).
+
+[#build]
+== How it is built and shipped
+
+Some of the work of this cycle does not show in an application, but it changes what you download and how fast a fix
+reaches you:
+
+* *Patch releases.* An `x.y.Z` release now runs from a `maintenance/x.y` branch and publishes only the modules that
+  changed since the previous release of its line. Before anything is published, each of them is compared with the
+  released jar on Maven Central by japicmp, and a binary or source incompatibility stops the release.
+* *One SBOM per release.* 0.4.0 published 6,546 files to Central, 1,440 of them one CycloneDX SBOM per module. A
+  release now carries one aggregate SBOM and only the checksums Central requires.
+* *Scanning.* The SBOMs of the released versions are scanned with OSV-Scanner every day, the example images with
+  Trivy, and Error Prone joins the SonarQube analysis of every pull request and of `main`.
+* *The Servlet 6.1 TCK in the nightly.* Foy's Servlet TCK used to run only on a machine where its jars had been
+  installed by hand; the TCK nightly now downloads them and runs it: 1,714 tests, 0 failures, 0 errors, 7 skipped.
+
+[#upgrade]
+== Upgrading from 0.4.0
+
+Bump the BOM (or the parent) and the plugin to `0.5.0`:
+
+[source,xml]
+----
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.vidocq.runtime</groupId>
+            <artifactId>vidocq-runtime-bom</artifactId>
+            <version>0.5.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>io.vidocq.runtime</groupId>
+            <artifactId>vidocq-runtime-maven-plugin</artifactId>
+            <version>0.5.0</version>
+            <extensions>true</extensions>
+        </plugin>
+    </plugins>
+</build>
+----
+
+Then run `vidocq doctor`. Most applications need nothing else; a few things deserve a look:
+
+* *OTLP/HTTP posts protobuf by default.* If your collector or backend accepts only OTLP/JSON, set
+  `otel.exporter.otlp.protocol=http/json`. An OpenTelemetry Collector accepts both.
+* *Every MicroProfile extension requires the Config extension.* `vidocq extension add` declares it for you; under a
+  pom you edit by hand, add `vidocq-runtime-ravel-config-extension` if it is not there.
+* *`vidocq.properties` wins over `application.properties`* in the few places where it did not yet: the dev services
+  and the build-time reader of the persistence units. Check a key you set in both.
+* *An application that declares `microprofile-openapi-api` itself* moves it to `4.2`.
+* *A mount without `vidocq.http.mount.<name>.path` fails the start* instead of serving nothing.
+* *Scripts* may move to `vidocq run` and to the new extension ids at their pace: the old names still work.
+
+The https://doc.vidocq.dev/vidocq/0.5.0/migration[migration page] has the details.
+
+[#try-it]
+== Try it
+
+[source,bash]
+----
+curl -fsSL https://vidocq.dev/install.sh | sh
+vidocq version        # Vidocq CLI 0.5.0
+vidocq create --name my-app -x rest-cassini
+cd my-app
+vidocq dev --https-self-signed
+----
+
+A CLI you already have says `vidocq update`. The
+https://doc.vidocq.dev/vidocq/0.5.0/getting-started[getting-started guide] is on the 0.5.0 line of the
+documentation. If something does not work, tell us on https://codefloe.com/Vidocq/vidocq/issues[Codefloe].
+
+As always, the whole ecosystem is built in the open, AI-assisted, human-owned and TCK-verified, at
+https://codefloe.com/Vidocq[codefloe.com/Vidocq].
+
+_Transparency: this article was written with the help of an AI, Claude._
