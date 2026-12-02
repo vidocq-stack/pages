@@ -1846,3 +1846,42 @@ img[alt="Vidocq banner"] {
 .img-lightbox-close:hover {
   background: rgba(255,255,255,0.25);
 }
+
+/* A CAUTION block of a post: red, so a step the reader must not miss stands out. */
+.admonitionblock.caution {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #d93025;
+  border-left: 6px solid #d93025;
+  border-radius: 6px;
+  background: rgba(217, 48, 37, 0.08);
+}
+
+.admonitionblock.caution table,
+.admonitionblock.caution tr,
+.admonitionblock.caution td {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.admonitionblock.caution td.icon {
+  vertical-align: top;
+  padding-right: 0.9rem;
+}
+
+.admonitionblock.caution td.icon .title {
+  color: #d93025;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.admonitionblock.caution td.content p {
+  margin: 0;
+}
+
+.admonitionblock.caution td.content strong {
+  color: #d93025;
+}

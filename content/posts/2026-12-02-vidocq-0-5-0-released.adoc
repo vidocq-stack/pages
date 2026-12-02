@@ -267,7 +267,17 @@ cd my-app
 vidocq dev --https-self-signed
 ----
 
-A CLI you already have says `vidocq update`. The
+A CLI you already have says `vidocq update`.
+
+[CAUTION]
+====
+*After `vidocq update`, reload the completion.* The update rewrites the completion script, but the shell you ran it
+from keeps the 0.4.0 one in memory: `vidocq create --extension <TAB>` still offers `cassini-rest` instead of
+`rest-cassini`. Open a new terminal, or run `source ~/.vidocq/completion/vidocq.zsh` (`.bash` for bash). The CLI will
+say so itself (https://codefloe.com/Vidocq/vidocq/issues/903[#903]).
+====
+
+The
 https://doc.vidocq.dev/vidocq/0.5.0/getting-started[getting-started guide] is on the 0.5.0 line of the
 documentation. If something does not work, tell us on https://codefloe.com/Vidocq/vidocq/issues[Codefloe].
 
