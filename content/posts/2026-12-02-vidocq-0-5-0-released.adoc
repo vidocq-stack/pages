@@ -3,7 +3,7 @@ title: "Vidocq 0.5.0 Is Out: HTTPS, Reverse Proxies and MicroProfile 7.2 Final"
 description: "Vidocq 0.5.0 is on Maven Central: HTTPS in the runtime with the JDK alone, client certificates and HSTS, the client's request seen through a trusted reverse proxy, static files, REST and servlets on one prefix, OTLP over gRPC without a gRPC library, and the MicroProfile 7.2 finals of OpenAPI, Telemetry and JWT."
 date: 2026-12-02
 layout: post
-authors: [yannblazart]
+authors: [yannblazart, antoinesabotdurand]
 tags: [release, https, tls, microprofile, telemetry, cli]
 ---
 
