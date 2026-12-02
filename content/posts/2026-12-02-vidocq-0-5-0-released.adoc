@@ -7,6 +7,8 @@ authors: [yannblazart]
 tags: [release, https, tls, microprofile, telemetry, cli]
 ---
 
+image::/images/posts/2026-12-02-banner.jpeg["Viduke, the Vidocq detective, holds a glowing golden padlock on a Paris rooftop at night while a teal shield spreads over the domes and the Eiffel Tower, keys and certificates floating around him",role=blog-banner]
+
 Vidocq 0.5.0 is on Maven Central, and on the Maven registry of https://codefloe.com/Vidocq[Codefloe]. It comes a week
 after 0.4.0, with 148 commits since `v0.4.0`. 0.4.0 was about speed and the development loop; 0.5.0 is about
 what happens when the application leaves your laptop: it speaks HTTPS on its own, it knows when it sits behind a
@@ -17,6 +19,8 @@ https://doc.vidocq.dev/home/whats-new[What's new of the ecosystem], which links 
 
 [#https]
 == HTTPS with the JDK alone
+
+image::/images/posts/2026-12-02-https.jpeg["Viduke checks with his magnifying glass the wax seal of a letter a hooded courier hands him through a wrought-iron gate on a Paris rooftop, a teal padlock hanging on the gate"]
 
 Until now, a Vidocq application served plain HTTP and expected something in front of it to do TLS. From 0.5.0, give
 the runtime key material and it starts a second listener, `https`, on `vidocq.https.port` (8443 by default), next
@@ -68,6 +72,8 @@ it, still with the JDK alone.
 
 [#proxy]
 == Behind a reverse proxy
+
+image::/images/posts/2026-12-02-proxy.jpeg["A chain of messengers passes a glowing letter from rooftop to rooftop across Paris at night; at the end of the chain, Viduke reads the trail of stamps on the envelope to find who first sent it"]
 
 Most applications in production do not see the client: they see a load balancer or an ingress that ended TLS. A
 servlet then believed the request was plain HTTP from `10.0.0.3`, built redirects to the wrong host, and sent the
@@ -122,6 +128,8 @@ now post protobuf, the OpenTelemetry default, instead of JSON. That is the one b
 
 [#microprofile]
 == MicroProfile 7.2, final
+
+image::/images/posts/2026-12-02-microprofile.jpeg["Viduke sets the last glowing teal block on top of a small stone tower on a Paris rooftop at night, fireworks rising over the domes"]
 
 The MicroProfile 7.2 artifacts were published on Maven Central on 2026-11-30, and 0.5.0 builds on them instead of
 the release candidates 0.4.0 used. The TCKs pass on the assembled runtime with the same counts as before:
