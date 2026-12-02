@@ -158,6 +158,31 @@ the release candidates 0.4.0 used. The TCKs pass on the assembled runtime with t
 * *`vidocq.properties` wins over `application.properties` everywhere*, with or without the Config extension, and
   every MicroProfile extension now brings Ravel, so their keys are never ignored without a word
   (https://codefloe.com/Vidocq/vidocq/issues/829[#829]).
+* *Short options in shell completion*: after a single dash, `vidocq create -<TAB>` offers `-n`, `-g` and `-x` next to
+  the long options (https://codefloe.com/Vidocq/vidocq/issues/782[#782]).
+* *The CLI and the Maven plugin, option by option*: the
+  https://doc.vidocq.dev/vidocq/0.5.0/modules/vidocq-runtime-cli.html#cli-and-plugin[CLI reference] gives each option
+  of a command with the property of the goal it stands for, and a test fails when the two drift apart.
+
+[#migrating]
+== Coming from Spring Boot, Quarkus or an application server
+
+The documentation now has migration guides that take an application across area by area: CDI, REST, configuration,
+data, extensions, build, tests and dev mode. One https://doc.vidocq.dev/vidocq/0.5.0/migrating-from-spring-boot[from
+Spring Boot], one https://doc.vidocq.dev/vidocq/0.5.0/migrating-from-quarkus[from Quarkus], and one
+https://doc.vidocq.dev/vidocq/0.5.0/migrating-from/jakarta-ee-server[from a Jakarta EE application server] for what
+Open Liberty, GlassFish and WildFly share, with a page for each of them.
+
+Code written for an application server keeps its JNDI names, too. A `vidocq.naming` link may now point to the name a
+pool answers (https://codefloe.com/Vidocq/vidocq/issues/831[#831]):
+
+[source,properties]
+----
+vidocq.naming.comp/env/jdbc/orders=java:comp/env/orders
+----
+
+The lookup of `java:comp/env/jdbc/orders` then returns the pool `orders`, through the transactions. A link to a name
+nothing declares still fails the start.
 
 [#build]
 == How it is built and shipped
@@ -174,6 +199,16 @@ reaches you:
   Trivy, and Error Prone joins the SonarQube analysis of every pull request and of `main`.
 * *The Servlet 6.1 TCK in the nightly.* Foy's Servlet TCK used to run only on a machine where its jars had been
   installed by hand; the TCK nightly now downloads them and runs it: 1,714 tests, 0 failures, 0 errors, 7 skipped.
+
+[#fixed]
+== Also fixed
+
+* The REST Client ends its `CLIENT` span on a server-sent events call and on a call that gets no response, so these
+  calls no longer leave an open span in your traces.
+* Cassini on Weld: its default scopes are applied, and a bean with only non-default qualifiers is served.
+* The `.proto` parser maps the members of a `oneof`, and writes an enum whose constants have a body.
+* An open WebSocket session reports the client of its handshake request, and a `Host` without a port means the
+  default port of the scheme.
 
 [#upgrade]
 == Upgrading from 0.4.0
