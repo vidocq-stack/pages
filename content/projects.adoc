@@ -16,7 +16,7 @@ The dependency graph is strictly layered: foundational bricks have no dependency
 Jakarta layers compose bricks; MicroProfile layers sit on top.
 
 Vidocq's home ground is the Core Profile and MicroProfile. Its Jakarta EE Web Profile side (Servlet, Pages,
-Expression Language, Tag Library, WebSocket, Security, Persistence) is a *preview* in 0.4.0: usable and released, with
+Expression Language, Tag Library, WebSocket, Security, Persistence) is a *preview* in 0.5.0: usable and released, with
 official TCK runs behind each brick, but not complete and not certified. Noether and Kerckhoffs sit in the
 repository's `preview/` folder.
 

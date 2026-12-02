@@ -40,49 +40,48 @@ theme-color: "#0f172a"
   </div>
 </div>
 
-<!-- ── New in 0.4.0 ──────────────────────────────────────────── -->
+<!-- ── New in 0.5.0 ──────────────────────────────────────────── -->
 <div class="vid-alt-band">
 <section class="roq-section vid-section">
-  <h2>New in 0.4.0</h2>
+  <h2>New in 0.5.0</h2>
   <p class="roq-section-lead">
-    Released on 24 November 2026: persistence you can see, a dev loop that keeps your state,
-    and a runtime that runs well.
+    Released on 2 December 2026: what happens when the application leaves your laptop.
   </p>
   <div class="roq-features vid-features">
     <div class="card card-highlighted roq-feature vid-card">
-      <div class="roq-feature-icon"><i class="fa-solid fa-database"></i></div>
-      <h3>Persistence</h3>
-      <p>Jakarta Persistence 3.2 with Noether, in preview, as a Vidocq extension, with a dev console panel: a graph of your model, a JPQL editor, your data and your schema. A connection pool and transactions that hold under failure.</p>
+      <div class="roq-feature-icon"><i class="fa-solid fa-lock"></i></div>
+      <h3>HTTPS with the JDK alone</h3>
+      <p>Give the runtime a certificate and it serves HTTPS, with HTTP/2 by ALPN: client certificates and <code>CLIENT-CERT</code>, HSTS, plain HTTP redirected or off. No dependency added.</p>
     </div>
     <div class="card roq-feature vid-card">
-      <div class="roq-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></div>
-      <h3>A dev loop that forgets nothing</h3>
-      <p>Change a method body and <code>vidocq dev</code> redefines the class in place: your beans, HTTP sessions and open pages keep their state.</p>
+      <div class="roq-feature-icon"><i class="fa-solid fa-route"></i></div>
+      <h3>Behind a reverse proxy</h3>
+      <p>Name the proxies you trust, and <code>Forwarded</code> or <code>X-Forwarded-*</code> give your servlets, REST resources and redirects the request the client sent. Nobody is trusted by default.</p>
     </div>
     <div class="card card-highlighted roq-feature vid-card">
-      <div class="roq-feature-icon"><i class="fa-solid fa-globe"></i></div>
-      <h3>The Web Profile, as a preview</h3>
-      <p>JSP pages compiled at build time (Pages 4.0, Expression Language 6.0), WebSocket 2.2, Standard Tag Library 3.0 and Security 4.0 join Servlet, each with its official TCK run.</p>
+      <div class="roq-feature-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <h3>One prefix for everything</h3>
+      <p>Static files, REST resources and servlets share <code>/</code>: a single-page application and its API under the same root, in an order you choose.</p>
     </div>
     <div class="card roq-feature vid-card">
-      <div class="roq-feature-icon"><i class="fa-solid fa-book"></i></div>
-      <h3>JNDI, the basics</h3>
-      <p><code>java:comp/env</code> lookups answer from the CDI container, and the pools answer their names by default: code written for an application server keeps working.</p>
+      <div class="roq-feature-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+      <h3>OTLP over gRPC</h3>
+      <p>Traces, metrics and logs reach a gRPC collector through a gRPC client written on Chappe's own HTTP/2: no gRPC library, no Netty, no protobuf runtime.</p>
     </div>
     <div class="card card-highlighted roq-feature vid-card">
-      <div class="roq-feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
-      <h3>It runs well</h3>
-      <p>A REST application serves 80,000 requests per second with a p99 around 2 ms for most rates, starts in about a second and is 3.5 MB, on a 2018 Mac mini.</p>
+      <div class="roq-feature-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+      <h3>MicroProfile 7.2, final</h3>
+      <p>OpenAPI 4.2, Telemetry 2.2 and JWT 2.2.1 on their final releases, each with its TCK passing in full on the assembled runtime.</p>
     </div>
     <div class="card roq-feature vid-card">
-      <div class="roq-feature-icon"><i class="fa-solid fa-code-branch"></i></div>
-      <h3>One repository, one version</h3>
-      <p>Every component now lives in one repository and ships under one version. Your Maven coordinates do not change.</p>
+      <div class="roq-feature-icon"><i class="fa-solid fa-signs-post"></i></div>
+      <h3>Migration guides</h3>
+      <p>From Spring Boot, from Quarkus and from a Jakarta EE application server, area by area. Your JNDI names keep working.</p>
     </div>
   </div>
   <div class="vid-arch-cta">
-    <a href="/posts/vidocq-0-4-0-is-here-persistence-websockets-and-a-dev-loop-that-keeps-your-state/" class="btn btn-primary">
-      Read the 0.4.0 announcement <i class="fa-solid fa-arrow-right"></i>
+    <a href="/posts/vidocq-0-5-0-is-out-https-reverse-proxies-and-microprofile-7-2-final/" class="btn btn-primary">
+      Read the 0.5.0 announcement <i class="fa-solid fa-arrow-right"></i>
     </a>
   </div>
 </section>
