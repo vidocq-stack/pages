@@ -11,6 +11,9 @@ items:
   - title: Contributing
     path: /contributing/
     icon: fa-solid fa-code-pull-request
+  - title: IntelliJ plugin
+    path: /intellij-plugin/
+    icon: fa-solid fa-plug
   - title: Certification
     path: /certification/
     icon: fa-solid fa-certificate

@@ -1,0 +1,73 @@
+---
+title: IntelliJ IDEA Plugin (experimental)
+description: Start the tests of a Java module and your Vidocq application from IntelliJ IDEA, without a setting made by hand.
+layout: page
+link: /intellij-plugin/
+---
+
+= IntelliJ IDEA plugin
+
+[CAUTION]
+====
+*Experimental.* The plugin is young, tried on few machines, and not on the JetBrains Marketplace: you install the zip
+by hand, and you update it the same way.
+====
+
+[.text-center]
+link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1346/vidocq-intellij-0.1.0-20261203.1346.zip["Download the plugin 0.1.0-20261203.1346 (zip, 51 KB)",role="btn btn-primary"]
+
+SHA-256: `27f702b46ae57dbfc76e270e09eb373dc7185d64b5fb8b88aa17f8cd50c29e5b`
+
+== Requirements
+
+* IntelliJ IDEA 2026.3.
+* A Maven project that IntelliJ imported, built once with Maven.
+
+== Install
+
+. Download the zip above. Do not unzip it.
+. In IntelliJ IDEA, open _Settings → Plugins → ⚙ → Install Plugin from Disk…_ and choose the zip.
+. Restart the IDE.
+
+== What it does
+
+=== Tests of a Java module start from the editor
+
+A test of a module that has a `module-info.java` starts on the module path, and a `@VidocqTest` starts its
+application. Without the plugin such a launch can fail before the first test, for instance with
+`Module io.vidocq.runtime.core not found`. This helps any project made of Java modules, a Vidocq application or not.
+
+The run configuration must not have the option _Do not use --module-path_. The classes Vidocq generates are those of
+the last Maven build: build with Maven first.
+
+=== Start the application, through Maven
+
+* Right-click a Vidocq application in the _Project_ view: _Vidocq → Vidocq dev_, _Vidocq run_, and their _Debug_
+  entries.
+* _Run_ or _Debug_ on a `@VidocqMain` class, from the gutter or the editor menu, starts `vidocq:run`.
+
+An application here is a Maven module that has the Vidocq Maven plugin and declares `vidocq.mainModule`.
+`vidocq:run` needs Vidocq 0.4.0 or later.
+
+=== `vidocq.properties`
+
+The keys of the file are no longer shown in grey as unused properties.
+
+== Limits
+
+* The launch menu and the `vidocq.properties` support are covered by unit tests and little tried in the IDE yet.
+* No completion and no check of the configuration keys yet.
+* If a test does not find a module right after you added an extension, use _File → Invalidate Caches_ and restart
+  (https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/issues/15[ide_plugins#15]).
+* When Maven takes more than 30 seconds to start the application, the debugger gives up: build once, then start
+  _Debug_ again.
+
+== Source and feedback
+
+The sources, the design and the plan are in
+https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins[VidocqCodeUniverse_VCU/ide_plugins], under
+EPL-2.0, EUPL-1.2 or GPL-2.0-or-later. Tell us what breaks in its
+https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/issues[issues], with your IDE build number and the command at
+the top of the _Run_ window.
+
+Plugins for VS Code, Eclipse and NetBeans are planned.
