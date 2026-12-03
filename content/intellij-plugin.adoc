@@ -9,25 +9,35 @@ link: /intellij-plugin/
 
 [CAUTION]
 ====
-*Experimental.* The plugin is young, tried on few machines, and not on the JetBrains Marketplace: you install the zip
-by hand, and you update it the same way.
+*Experimental.* The plugin is young, tried on few machines, and not on the JetBrains Marketplace: you install it from
+the Vidocq plugin repository, or from the zip.
 ====
-
-[.text-center]
-link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1346/vidocq-intellij-0.1.0-20261203.1346.zip["Download the plugin 0.1.0-20261203.1346 (zip, 51 KB)",role="btn btn-primary"]
-
-SHA-256: `27f702b46ae57dbfc76e270e09eb373dc7185d64b5fb8b88aa17f8cd50c29e5b`
 
 == Requirements
 
 * IntelliJ IDEA 2026.3.
 * A Maven project that IntelliJ imported, built once with Maven.
 
-== Install
+== Install from the Vidocq plugin repository
 
-. Download the zip above. Do not unzip it.
-. In IntelliJ IDEA, open _Settings → Plugins → ⚙ → Install Plugin from Disk…_ and choose the zip.
+Add the repository once, and IntelliJ offers the next builds as plugin updates.
+
+. Open _Settings → Plugins → ⚙ → Manage Plugin Repositories…_ and add this URL:
++
+----
+https://vidocq.dev/intellij/updatePlugins.xml
+----
+. In the _Marketplace_ tab of the same window, search for _Vidocq_ and install it.
 . Restart the IDE.
+
+== Install from the zip
+
+[.text-center]
+link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1407/vidocq-intellij-0.1.0-20261203.1407.zip["Download the plugin 0.1.0-20261203.1407 (zip, 102 KB)",role="btn btn-primary"]
+
+SHA-256: `8ed153c79e70a4cdbbccc75dc4e118139f1558fca825efcace9e05a2ac94d3b7`
+
+Do not unzip it. Open _Settings → Plugins → ⚙ → Install Plugin from Disk…_, choose the zip and restart the IDE.
 
 == What it does
 
