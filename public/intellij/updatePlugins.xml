@@ -4,11 +4,11 @@
      the version must be the one in the plugin.xml of the archive. -->
 <plugins>
   <plugin id="io.vidocq.vcu.ide.intellij"
-          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1407/vidocq-intellij-0.1.0-20261203.1407.zip"
-          version="0.1.0-20261203.1407">
+          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1848/vidocq-intellij-0.1.0-20261203.1848.zip"
+          version="0.1.0-20261203.1848">
     <idea-version since-build="263"/>
     <name>Vidocq</name>
     <vendor url="https://vidocq.dev">Vidocq</vendor>
-    <description><![CDATA[Experimental. Starts the tests of a Java module and a Vidocq application from IntelliJ IDEA.]]></description>
+    <description><![CDATA[Experimental. Starts the tests of a Java module and a Vidocq application from IntelliJ IDEA, and completes the keys of vidocq.properties.]]></description>
   </plugin>
 </plugins>

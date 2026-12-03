@@ -33,9 +33,9 @@ https://vidocq.dev/intellij/updatePlugins.xml
 == Install from the zip
 
 [.text-center]
-link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1407/vidocq-intellij-0.1.0-20261203.1407.zip["Download the plugin 0.1.0-20261203.1407 (zip, 102 KB)",role="btn btn-primary"]
+link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261203.1848/vidocq-intellij-0.1.0-20261203.1848.zip["Download the plugin 0.1.0-20261203.1848 (zip, 202 KB)",role="btn btn-primary"]
 
-SHA-256: `8ed153c79e70a4cdbbccc75dc4e118139f1558fca825efcace9e05a2ac94d3b7`
+SHA-256: `4529b0edf2794cc58fa5b7e3c1564e1ed34f1ce7635d19319ce86f9237cdbf7c`
 
 Do not unzip it. Open _Settings → Plugins → ⚙ → Install Plugin from Disk…_, choose the zip and restart the IDE.
 
@@ -61,12 +61,18 @@ An application here is a Maven module that has the Vidocq Maven plugin and decla
 
 === `vidocq.properties`
 
-The keys of the file are no longer shown in grey as unused properties.
+* The keys of the Vidocq runtime and of its extensions are completed, with their documentation, and so are the values
+  of a key that has a fixed list of them.
+* Those keys are no longer shown in grey as unused properties.
+
+The plugin reads the descriptions that the jars of the project deliver. Vidocq 0.5.0 delivers none: for its jars the
+plugin uses copies that it carries, without any network access.
 
 == Limits
 
 * The launch menu and the `vidocq.properties` support are covered by unit tests and little tried in the IDE yet.
-* No completion and no check of the configuration keys yet.
+* No check of the keys or of their values yet.
+* No completion of the `mp.*` and `otel.*` keys yet.
 * If a test does not find a module right after you added an extension, use _File → Invalidate Caches_ and restart
   (https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/issues/15[ide_plugins#15]).
 * When Maven takes more than 30 seconds to start the application, the debugger gives up: build once, then start
