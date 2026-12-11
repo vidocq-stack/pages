@@ -1,10 +1,11 @@
 ---
-title: "Multi-Module JPMS Apps on Vidocq: One opens, One Split Package, and a Fix"
-description: A user report about a single opens line took us from a JPMS refresher to a split-package bug hiding in our own example — and to a 0.3.0 plugin that now handles cross-module code generation natively.
+title: "Multi-Module Apps with Java Modules on Vidocq: One opens, One Split Package, and a Fix"
+description: A user report about a single opens line took us from a Java Modules refresher to a split-package bug hiding in our own example — and to a 0.3.0 plugin that now handles cross-module code generation natively.
 date: 2026-07-16
 layout: post
+link: /posts/multi-module-jpms-apps-on-vidocq-one-opens-one-split-package-and-a-fix/
 authors: [yannblazart, antoinesabotdurand]
-tags: [jpms, maven, deep-dive, java]
+tags: [java-modules, maven, deep-dive, java]
 ---
 
 image::/images/vidocq-banner.png[Vidocq banner,role=blog-banner]
@@ -15,18 +16,19 @@ small hexagonal application — a domain module, a REST adapter module, both str
 runtimes, one of them being Vidocq. Our
 https://doc.vidocq.dev/vidocq/getting-started[getting-started guide] told them to write an
 `opens` line in the module that hosts the main class. Their IDE flagged it: _the package you are
-trying to open does not exist_. It did exist, of course. Just in **another JPMS module**.
+trying to open does not exist_. It did exist, of course. Just in **another Java module**.
 
 That one warning turned out to be the entrance of a rabbit hole worth writing about. Here is the
-whole descent: a JPMS rule, a split package, a jar attribute you have probably never heard of, a
-bug that our own example was silently hiding, and the fix that ships in 0.3.0-SNAPSHOT.
+whole descent: a module system rule, a split package, a jar attribute you have probably never
+heard of, a bug that our own example was silently hiding, and the fix that ships in
+0.3.0-SNAPSHOT.
 
 NOTE: *Update 2026-10*: from Vidocq 0.4.0 (in development), an application needs no main class: each application module only declares `vidocq.mainModule`, and a reactor can hold one application per module. See https://doc.vidocq.dev/vidocq/dev/usage.html#several-applications[Several applications in one reactor].
 
 == Rule one: you can only open what you own
 
-JPMS has no syntax for opening someone else's package. An `opens com.acme.rest;` directive in
-module `app.runtimes.vidocq` is meaningless if the package lives in `app.adapters.rest` — only
+The module system has no syntax for opening someone else's package. An `opens com.acme.rest;`
+directive in module `app.runtimes.vidocq` is meaningless if the package lives in `app.adapters.rest` — only
 the launcher flag `--add-opens` can pierce a module from the outside. So in a multi-module
 application, the getting-started `opens` must move into the module that contains the classes:
 
@@ -101,7 +103,7 @@ ship them *inside that module's jar*:
 
 * `vidocq:generate` now parks cross-module generated classes in
   `target/vidocq-patches/<artifactId>/` instead of leaving them in `target/classes`
-  (you will see `JPMS: parked N generated class(es) of '…'` in the build log);
+  (you will see `Parked N generated class(es) of '…'` in the build log);
 * `vidocq:package` and `vidocq:jlink` copy/stage **enriched** dependency jars that carry their
   own generated classes — the packages already exist in those jars, so the module descriptor
   stays exact and there is no split package to reject (`vidocq:jpackage` reuses the jlink
@@ -118,10 +120,11 @@ with `--patch-module`) is documented in
 https://doc.vidocq.dev/vidocq/usage.html[Usage — Multi-module applications], next to the 0.3.0
 behaviour.
 
-== What this episode says about JPMS-native
+[#_what_this_episode_says_about_jpms_native]
+== What this episode says about being Java Modules-native
 
-Being JPMS-strict is a core Vidocq constraint, and this bug is a good illustration of what that
-costs and buys. A classpath runtime would never have noticed anything — the classes are all
+Being strict about Java Modules is a core Vidocq constraint, and this bug is a good illustration
+of what that costs and buys. A classpath runtime would never have noticed anything — the classes are all
 there, packages are a fiction, everything "works". The module system, by refusing the split
 package, forced us to put every generated class in the module it belongs to. The result is not
 a workaround; it is a cleaner architecture: dependency jars enriched at build time with exactly
