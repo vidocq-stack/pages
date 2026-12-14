@@ -1,0 +1,62 @@
+---
+title: "Viduke Packs His Cape: Vidocq Is Going to JavaOne 2027"
+description: "Our talk \"Vidocq, the new MicroProfile Runtime, Built with AI, Driven by Specs\" was accepted at JavaOne 2027, March 23 to 25 in Redwood City, California. Antoine and Yann will show a runtime with zero third-party dependencies, Java Modules, jlink, jpackage and ScopedValue, and how specifications and TCKs made AI agents reliable."
+date: 2026-12-14
+layout: post
+authors: [yannblazart, antoinesabotdurand]
+tags: [javaone, conference, talk, ai, java-modules]
+---
+
+image::/images/posts/2026-12-14-banner.jpeg["Viduke, the Vidocq detective, waves his top hat from the open cockpit of a red vintage propeller plane, a suitcase strapped behind him, flying from Paris and its Eiffel Tower under the moon, over the Atlantic, towards the Golden Gate Bridge at sunset, a trail of glowing hex digits behind the plane",role=blog-banner]
+
+Big news from the detective's office: **Vidocq is going to JavaOne 2027!** Our talk was accepted, and from March 23
+to 25, 2027, Antoine and Yann will be in Redwood City, California, a short hop from San Francisco, to show what
+Vidocq is and how it was built.
+
+A huge thank you to the JavaOne selection committee for choosing our talk, and for giving a young open-source
+runtime a place on such a stage. We will do our best to deserve it.
+
+Viduke has already brushed his top hat and folded his cape. The magnifying glass travels in the cabin bag.
+
+[#the-talk]
+== The talk
+
+*Vidocq, the new MicroProfile Runtime, Built with AI, Driven by Specs*
+
+Vidocq is a new open-source MicroProfile runtime, written from scratch for JDK 25. The talk is a hands-on tour of
+modern Java through it, and it tells two stories at once.
+
+[#what-you-dont-ship]
+=== Security starts with what you don't ship
+
+Vidocq has **zero third-party dependencies**: the JDK, and that's it. No transitive tree to audit, no supply chain to
+contaminate, and nothing to patch in a hurry the night the next Log4Shell lands. On stage, we will show what that
+means in practice:
+
+* **Java Modules first.** Every brick is a real module, so `jlink` builds a runtime image with only the JDK modules
+  your application needs, plus your code.
+* **`jpackage`** turns that image into a native installer.
+* **Injection resolved at build time**: the CDI container generates its code when you compile, not when you start.
+* **`ScopedValue` instead of `ThreadLocal`**, made for virtual threads.
+
+[#specs-and-ai]
+=== Specs are what make AI reliable
+
+The question we hear most is: _how did you build all this so fast?_ The answer is in the title. Jakarta EE and
+MicroProfile specifications define the behavior. The TCKs, the official compatibility test suites, act as the oracle.
+AI agents do the heavy lifting, and the TCK tells them, without any room for debate, whether they got it right.
+
+We will show how that loop works day to day, what it is good at, and where a human still has to step in. If you
+want the backstory before March, it is in link:/posts/the-story-of-vidocq/[the story of Vidocq].
+
+[#see-you-there]
+== See you in California
+
+The schedule is not published yet: we will share the day and the room as soon as we know them. Until then, you can
+get a head start:
+
+* link:/posts/how-to-start-your-first-vidocq-app/[Start your first Vidocq app] in a few minutes.
+* Read what came in link:/posts/vidocq-0-5-0-is-out-https-reverse-proxies-and-microprofile-7-2-final/[Vidocq 0.5.0].
+* Follow the work, or join it, on https://codefloe.com/Vidocq[Codefloe].
+
+If you are coming to JavaOne, come and say hello after the talk: Viduke loves a good question. See you in March!
