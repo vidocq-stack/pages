@@ -33,9 +33,9 @@ https://vidocq.dev/intellij/updatePlugins.xml
 == Install from the zip
 
 [.text-center]
-link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261204.1037/vidocq-intellij-0.1.0-20261204.1037.zip["Download the plugin 0.1.0-20261204.1037 (zip, 224 KB)",role="btn btn-primary"]
+link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261220.1903/vidocq-intellij-0.1.0-20261220.1903.zip["Download the plugin 0.1.0-20261220.1903 (zip, 243 KB)",role="btn btn-primary"]
 
-SHA-256: `4efdd4819a401fe799e62cae2777bf916bcf003c14c6f6c1d01d688edbce1f82`
+SHA-256: `5f0f85f6c6f0106c71039b133fdb59d7dfaed40160da02e6fa356b0584f6a36c`
 
 Do not unzip it. Open _Settings → Plugins → ⚙ → Install Plugin from Disk…_, choose the zip and restart the IDE.
 
@@ -43,12 +43,19 @@ Do not unzip it. Open _Settings → Plugins → ⚙ → Install Plugin from Disk
 
 === Tests of a Java module start from the editor
 
-A test of a module that has a `module-info.java` starts on the module path, and a `@VidocqTest` starts its
+A test of a module that has a `module-info.java` starts from the gutter, and a `@VidocqTest` starts its
 application. Without the plugin such a launch can fail before the first test, for instance with
 `Module io.vidocq.runtime.core not found`. This helps any project made of Java modules, a Vidocq application or not.
 
-The run configuration must not have the option _Do not use --module-path_. The classes Vidocq generates are those of
-the last Maven build: build with Maven first.
+A test of a Vidocq application runs as `mvn test` runs it: the application and the test dependencies on the class
+path, the libraries on the module path. The application is loaded once, so a `@VidocqTest` no longer logs
+`VIDOCQ-LAY-001`, and a Vaadin view no longer finds each provider twice. The plugin reads the list of libraries from
+`target/vidocq-test-runtime-path`, which `vidocq:test-path` writes at each Maven build, and changes nothing when the
+file is missing or when the project runs its tests on the module path.
+
+The run configuration must not have the option _Do not use --module-path_: the plugin turns it off for the launch
+itself, and back on after it. The classes Vidocq generates and the list of libraries are those of the last Maven
+build: build with Maven first, and again after you add a dependency.
 
 === Start the application, through Maven
 
@@ -79,6 +86,8 @@ plugin uses copies that it carries, without any network access.
 * The click does not find a key that `@ConfigProperties(prefix = …)` or a concatenation builds, nor Kotlin code.
 * If a test does not find a module right after you added an extension, use _File → Invalidate Caches_ and restart
   (https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/issues/15[ide_plugins#15]).
+* A run configuration with _Do not use --module-path_ is left as it is: there the libraries stay on the class path.
+* A run with a JVM per module (_Fork mode_), _Rerun Failed Tests_ and Windows are not tried yet.
 * When Maven takes more than 30 seconds to start the application, the debugger gives up: build once, then start
   _Debug_ again.
 
