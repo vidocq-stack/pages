@@ -4,12 +4,12 @@
      the version must be the one in the plugin.xml of the archive. -->
 <plugins>
   <plugin id="io.vidocq.vcu.ide.intellij"
-          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261220.1903/vidocq-intellij-0.1.0-20261220.1903.zip"
-          version="0.1.0-20261220.1903">
+          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261220.2001/vidocq-intellij-0.1.0-20261220.2001.zip"
+          version="0.1.0-20261220.2001">
     <idea-version since-build="263"/>
     <name>Vidocq</name>
     <vendor url="https://vidocq.dev">Vidocq</vendor>
     <description><![CDATA[Experimental. Starts the tests of a Java module and a Vidocq application from IntelliJ IDEA, and completes the keys of vidocq.properties.<br/><a href="https://vidocq.dev/intellij-plugin/">Documentation of the plugin</a>]]></description>
-    <change-notes><![CDATA[A test of a Vidocq application runs as mvn test runs it: the application on the class path, its libraries on the module path, loaded once. <a href="https://vidocq.dev/intellij-plugin/">What the plugin does and its limits</a>]]></change-notes>
+    <change-notes><![CDATA[Open a test of a Vidocq application and click Run, nothing else: the plugin runs Maven's process-test-classes of the module first, and the test runs as mvn test runs it. <a href="https://vidocq.dev/intellij-plugin/">What the plugin does and its limits</a>]]></change-notes>
   </plugin>
 </plugins>
