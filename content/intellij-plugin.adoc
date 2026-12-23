@@ -33,9 +33,9 @@ https://vidocq.dev/intellij/updatePlugins.xml
 == Install from the zip
 
 [.text-center]
-link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261223.1625/vidocq-intellij-0.1.0-20261223.1625.zip["Download the plugin 0.1.0-20261223.1625 (zip, 259 KB)",role="btn btn-primary"]
+link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261223.1924/vidocq-intellij-0.1.0-20261223.1924.zip["Download the plugin 0.1.0-20261223.1924 (zip, 261 KB)",role="btn btn-primary"]
 
-SHA-256: `1808ce1c05c0c06c6ddc1b4cc55f013dd2e4c38ccc6fa609c63257363bfaafd6`
+SHA-256: `a3bf3065c26506b5871e0be03cd7fef7a297836230759fb689e00f8af3948d4f`
 
 Do not unzip it. Open _Settings → Plugins → ⚙ → Install Plugin from Disk…_, choose the zip and restart the IDE.
 
