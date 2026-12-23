@@ -1,0 +1,138 @@
+---
+title: "A Shipping Quote, Three Runtimes: Vidocq, Quarkus and Spring Boot"
+description: "Markus Eisele measured the CPU a shipping quote costs on Quarkus and Spring Boot, and showed how easily such a benchmark lies. We replayed his experiment with Vidocq added. Vidocq is not the cheapest: the Quarkus event loop costs less than half as much. It is close to the rest of the field, starts faster, loads fewer classes, and the benchmark found two bugs in our JSON binding."
+date: 2026-12-23
+layout: post
+link: /posts/shipping-quote-three-runtimes/
+authors: [yannblazart]
+tags: [benchmark, performance, java, quarkus, spring-boot, sovereignty]
+---
+
+Markus Eisele asked a simple question: how much server CPU does one shipping quote cost, on Quarkus and on
+Spring Boot? His article, https://www.the-main-thread.com/p/quarkus-spring-boot-java-framework-cpu[_Quarkus vs
+Spring Boot Benchmark With Hyperfoil and JFR_^], is mostly about how the first answers were wrong: a load generator
+that sent requests in bursts, a lead of two microseconds that had to be withdrawn, a run with 300,001 correct answers
+that still failed. Francesco Nigro reviewed that work and took the trouble to run it himself.
+
+It is a good method, the code is https://github.com/myfear/the-main-thread[public^] under Apache 2.0, and Vidocq was
+not in it. So we added it.
+
+== What we kept and what we changed
+
+We kept the pricing code, the 10,000 rates, the Quarkus resource, the Spring controller, the acceptance checks and
+the load generator: Hyperfoil at a constant rate of 10,000 requests per second, every response body compared byte for
+byte.
+
+We added a Vidocq application for the same endpoint. We run the launchers with Docker on our bench host, an
+i7-8700B with six cores, where the CI runners are stopped during the measure, the CPU governor is `performance` and
+turbo is off. The versions are Vidocq 0.6.0-SNAPSHOT (commit `1873c3b2`), Quarkus 4.0.2 and Spring Boot 4.2.0, all
+on Temurin 25 with G1.
+
+Two differences work in our favour or against us, and you should know them. The Vidocq application binds two records
+of its own and copies to and from the shared ones, which the others do not do. And the responses do not carry the
+same HTTP headers.
+
+== CPU per quote
+
+Indexed lookup, two vCPUs, median of three rounds. Lower is better.
+
+[cols="3,1",options="header"]
+|===
+| Application | µs of server CPU per quote
+| Quarkus, event loop | *32.5*
+| Spring WebFlux | 68.7
+| *Vidocq* (one virtual thread per request) | *71.9*
+| Spring MVC, platform threads | 74.9
+| Spring MVC, virtual threads | 81.7
+| Quarkus, worker threads | 86.1
+| Quarkus, virtual threads | 103.7
+|===
+
+The first line is the one to read first. **The Quarkus event loop costs 2.2 times less CPU than Vidocq.** Vidocq has
+no event-loop mode: it runs one virtual thread per request. If your endpoint never blocks and you accept the event
+loop's rules, Quarkus is well ahead.
+
+Against the other ways of serving a request, Vidocq is close to the group or ahead of it. The comparison we had set
+as our own bar, before measuring anything, was Vidocq against Quarkus on virtual threads, the closest execution
+model: at most 1.25 times its CPU. The result is 0.69.
+
+With the full scan of the 10,000 rates instead of the index, where the application's own code weighs more: Vidocq
+84.7 µs, Spring MVC 88.8, Quarkus worker 97.3.
+
+On one and four vCPUs:
+
+[cols="3,1,1",options="header"]
+|===
+| Application | 1 vCPU | 4 vCPUs
+| Vidocq | 69.9 | 81.8
+| Quarkus, worker threads | no figure | 86.0
+| Quarkus, event loop | no figure | 34.6
+|===
+
+Five trials of 48 were rejected by the acceptance checks, all of them Quarkus on one vCPU. We give no figure for
+those cases rather than a median of what was left.
+
+Markus measured, on his machine, 47.8 µs for the Quarkus worker and 14.2 µs on the event loop, 30.8 for WebFlux and
+41.7 for Spring MVC. The hardware differs, so compare the order, not the numbers: the event loop first, then
+WebFlux, then Spring MVC, then the Quarkus worker.
+
+== Where the time goes
+
+We recorded one JDK Flight Recorder profile per application with the CPU-time profiler. It was less conclusive than
+we hoped, and we will not build a ranking on it. Several recordings lost a large share of their samples, and the one
+of Spring MVC kept only 35.
+
+What we can say about our own side: in the Vidocq indexed case, 13.7 % of the samples had a Vidocq method on top of
+the stack, about 9.6 µs per quote. That classification counts every `io.vidocq` class as framework, while the
+libraries under the other two can land elsewhere. It tells us where to look in our code, not how we compare.
+
+== Start-up and memory
+
+Same applications, seven cold starts each, medians. Start-up is the time from the start of the container to the first
+correct quote.
+
+[cols="3,1,1,1",options="header"]
+|===
+| | Vidocq | Quarkus | Spring Boot
+| Start-up, 1 core | *1.95 s* | 2.55 s | 5.42 s
+| Start-up, 4 cores | *1.04 s* | 1.50 s | 2.27 s
+| CPU time to start, 4 cores | *1.67 s* | 2.57 s | 5.73 s
+| Memory at rest, 4 cores | *131 MB* | 178 MB | 221 MB
+| Memory after light traffic | 267 MB | *245 MB* | 628 MB
+| Classes loaded after traffic | *2,173* | 4,626 | 6,313
+| Application size | *4.1 MB* | 20.1 MB | 19.7 MB
+|===
+
+The start-up gap comes from what is done at build time: CDI wiring, JSON bindings and REST routing are generated as
+bytecode, and nothing generates code at run time. Once traffic has passed, Quarkus keeps a little less memory than we
+do.
+
+== What the benchmark fixed
+
+Writing the same endpoint three times makes differences in behaviour visible. Our JSON binding accepted two requests
+that Jackson refuses:
+
+* `"weightGrams":4294969096` was read as `1800`, an integer overflow, and answered with a price;
+* content after the end of the JSON document was ignored.
+
+Both are fixed in https://codefloe.com/Vidocq/vidocq/pulls/1327[vidocq#1327^], and the figures above were measured
+with the fix. One difference remains: `"1800"` as a string is refused by Vidocq and accepted by the two others.
+
+== Why another runtime
+
+Being first on CPU is not why Vidocq exists. It is a European, open, self-controlled stack: a Jakarta and
+MicroProfile runtime whose published modules depend on nothing but the specification APIs they implement, released
+under the EUPL 1.2, EPL 2 and GPL 2.0, developed on https://codefloe.com/Vidocq[Codefloe^], a self-hosted Forgejo.
+It runs on OpenJDK, which we do not control, like everyone in this comparison.
+
+The question for us was whether that choice costs you much. On this endpoint it does not, unless you were going to
+use an event loop.
+
+== Reproduce it
+
+The suite, the reports with every trial and the checksums of the measured jars are in
+https://codefloe.com/Vidocq/vidocq-benchmarks/src/branch/main/bench-shipping-quote[`bench-shipping-quote`^]. Our
+other benchmarks are on the link:/benchmarks/[Benchmarks] page.
+
+These are figures from one host, shared between the load generator and the server, for one small endpoint. If you find
+a mistake in the method, we want to hear it: the article we started from is a good list of where to look.
