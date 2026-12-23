@@ -4,12 +4,12 @@
      the version must be the one in the plugin.xml of the archive. -->
 <plugins>
   <plugin id="io.vidocq.vcu.ide.intellij"
-          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261221.2142/vidocq-intellij-0.1.0-20261221.2142.zip"
-          version="0.1.0-20261221.2142">
+          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261223.1554/vidocq-intellij-0.1.0-20261223.1554.zip"
+          version="0.1.0-20261223.1554">
     <idea-version since-build="263"/>
     <name>Vidocq</name>
     <vendor url="https://vidocq.dev">Vidocq</vendor>
     <description><![CDATA[Experimental. Starts the tests of a Java module and a Vidocq application from IntelliJ IDEA, and completes the keys of vidocq.properties.<br/><a href="https://vidocq.dev/intellij-plugin/">Documentation of the plugin</a>]]></description>
-    <change-notes><![CDATA[A test of a Vidocq module whose Maven build runs its tests on the module path gets the Maven step too, so an application without opens in its module-info starts from the editor. Open a test of a Vidocq application and click Run, nothing else. <a href="https://vidocq.dev/intellij-plugin/">What the plugin does and its limits</a>]]></change-notes>
+    <change-notes><![CDATA[Rerun Failed Tests of a Vidocq application runs as the first run did: the rerun gets the Maven layout of the run it repeats, and its tests load in the application layer (needs vidocq-runtime-junit 0.6.0-SNAPSHOT of 2026-12-23 or later). Open a test of a Vidocq application and click Run, nothing else. <a href="https://vidocq.dev/intellij-plugin/">What the plugin does and its limits</a>]]></change-notes>
   </plugin>
 </plugins>
