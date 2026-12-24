@@ -4,12 +4,12 @@
      the version must be the one in the plugin.xml of the archive. -->
 <plugins>
   <plugin id="io.vidocq.vcu.ide.intellij"
-          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261223.1955/vidocq-intellij-0.1.0-20261223.1955.zip"
-          version="0.1.0-20261223.1955">
+          url="https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261224.1038/vidocq-intellij-0.1.0-20261224.1038.zip"
+          version="0.1.0-20261224.1038">
     <idea-version since-build="263"/>
     <name>Vidocq</name>
     <vendor url="https://vidocq.dev">Vidocq</vendor>
     <description><![CDATA[Experimental. Starts the tests of a Java module and a Vidocq application from IntelliJ IDEA, and completes the keys of vidocq.properties.<br/><a href="https://vidocq.dev/intellij-plugin/">Documentation of the plugin</a>]]></description>
-    <change-notes><![CDATA[A test of a Vidocq application gets Maven's layout again after IntelliJ IDEA reopens the project, without a Reload All Maven Projects. In that layout, a Vidocq SNAPSHOT jar is no longer on both the class path and the module path. Rerun Failed Tests of a Vidocq application runs as the first run did, in both layouts (needs vidocq-runtime-junit 0.6.0-SNAPSHOT of 2026-12-23 or later). Open a test of a Vidocq application and click Run, nothing else. <a href="https://vidocq.dev/intellij-plugin/">What the plugin does and its limits</a>]]></change-notes>
+    <change-notes><![CDATA[A test of a Vidocq application gets Maven's layout from what vidocq:test-path recorded in target/vidocq-test-layout, not from IntelliJ IDEA's Maven model, so it keeps that layout after IntelliJ IDEA reopens the project (needs vidocq-runtime-maven-plugin 0.6.0-SNAPSHOT of 2026-12-23 20:28 or later; with an older one the plugin reads the model as before). Rerun Failed Tests of a Vidocq application runs as the first run did, in both layouts. Open a test of a Vidocq application and click Run, nothing else. <a href="https://vidocq.dev/intellij-plugin/">What the plugin does and its limits</a>]]></change-notes>
   </plugin>
 </plugins>
