@@ -33,9 +33,9 @@ https://vidocq.dev/intellij/updatePlugins.xml
 == Install from the zip
 
 [.text-center]
-link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261224.1038/vidocq-intellij-0.1.0-20261224.1038.zip["Download the plugin 0.1.0-20261224.1038 (zip, 261 KB)",role="btn btn-primary"]
+link:https://codefloe.com/VidocqCodeUniverse_VCU/ide_plugins/releases/download/intellij-0.1.0-20261228.1713/vidocq-intellij-0.1.0-20261228.1713.zip["Download the plugin 0.1.0-20261228.1713 (zip, 261 KB)",role="btn btn-primary"]
 
-SHA-256: `0f37984168d814d58748173d871ea9429c974586bd71792023f19ceddef6c0e6`
+SHA-256: `c6521bf987f5fad9b0c97c848544e87fe47dcd4ec3b293c544f91cedb5922b5a`
 
 Do not unzip it. Open _Settings → Plugins → ⚙ → Install Plugin from Disk…_, choose the zip and restart the IDE.
 
@@ -50,8 +50,11 @@ application. Without the plugin such a launch can fail before the first test, fo
 A test of a Vidocq application runs as `mvn test` runs it: the application and the test dependencies on the class
 path, the libraries on the module path. The application is loaded once, so a `@VidocqTest` no longer logs
 `VIDOCQ-LAY-001`, and a Vaadin view no longer finds each provider twice. The plugin reads the list of libraries from
-`target/vidocq-test-runtime-path`, which `vidocq:test-path` writes at each Maven build, and changes nothing when the
-file is missing or when the project runs its tests on the module path.
+`target/vidocq-test-runtime-path`, which `vidocq:test-path` writes at each Maven build, and changes nothing when a
+`@VidocqTest` misses that file or when the project runs its tests on the module path.
+
+A project that sets Surefire's `useModulePath` to `false` and does not run `vidocq:test-path` gets everything on the
+class path, as under Maven. IntelliJ IDEA ignores that setting on its own.
 
 Open the test and click _Run_: nothing to build first. Before the launch, the plugin runs Maven's
 `process-test-classes` of the module, in place of the IDE's own build, so the classes Vidocq generates, the list of
