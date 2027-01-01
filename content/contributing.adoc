@@ -116,9 +116,10 @@ mailto:contribute@vidocq.io[contribute@vidocq.io].
   workspace made (`+git remote add fork git@codefloe.com:<you>/<repo>.git+`).
 . *Create a branch* from the latest `main`, in a worktree next to `main/`.
 . *Write the failing test first*, then the implementation.
-. *Prove it* with a build: `./mvnw -ntp clean verify` builds and tests what your branch changed and
-  every module that depends on it. If your change touches a TCK, run it and confirm there is no
-  regression.
+. *Prove it* with a build: in the monorepo, `./mvnw -ntp -pl <project> -am clean verify` builds and
+  tests the Maven project you changed and what it needs (without `-pl`, the whole monorepo). The checks
+  of the pull request then build and test every project that depends on it. If your change touches a
+  TCK, run it and confirm there is no regression.
 . *Commit and push* to your fork; your commits are signed and signed off automatically.
 . *Open the pull request* from your fork to `main` of the Vidocq repository. In the monorepo, its
   title carries `[WIP]` while it is not ready, then one tag per component it touches (listed in
